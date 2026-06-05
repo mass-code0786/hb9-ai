@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="HB9 AI">
+  <rect width="512" height="512" rx="112" fill="#ffffff"/>
+  <rect x="28" y="28" width="456" height="456" rx="96" fill="#e5e7eb" stroke="#c0c0c0" stroke-width="10"/>
+  <circle cx="256" cy="256" r="154" fill="#1565ff"/>
+  <path d="M152 279c27 58 69 86 124 86 47 0 82-17 108-50" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+  <path d="M152 212h220" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
+</svg>

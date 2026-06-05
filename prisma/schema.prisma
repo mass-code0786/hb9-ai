@@ -1,0 +1,1014 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  super_admin
+  agency_admin
+  client_admin
+  agent_manager
+  view_only
+  owner
+  admin
+  manager
+  sales_agent
+  viewer
+}
+
+enum LeadStatus {
+  new
+  queued
+  calling
+  interested
+  not_interested
+  callback
+  converted
+  failed
+  no_answer
+  dnd
+}
+
+enum CampaignStatus {
+  draft
+  running
+  paused
+  completed
+}
+
+enum AgentLanguage {
+  hindi
+  english
+  hinglish
+}
+
+enum VoiceProvider {
+  mock
+  elevenlabs
+  openai
+}
+
+enum VoiceStyle {
+  professional
+  friendly
+  energetic
+  calm
+}
+
+enum SpeechSpeed {
+  slow
+  normal
+  fast
+}
+
+enum CallStatus {
+  queued
+  ringing
+  answered
+  no_answer
+  failed
+  completed
+}
+
+enum CallSentiment {
+  positive
+  neutral
+  negative
+}
+
+enum ConversationChannel {
+  call
+  chat
+  whatsapp
+  sms
+  email
+}
+
+enum ConversationThreadStatus {
+  open
+  pending
+  closed
+}
+
+enum ConversationSenderType {
+  lead
+  ai
+  team
+  system
+}
+
+enum FollowUpStatus {
+  pending
+  sent
+  failed
+}
+
+enum LeadTemperature {
+  hot
+  warm
+  cold
+}
+
+enum TaskStatus {
+  pending
+  done
+  overdue
+}
+
+enum ProposalStatus {
+  generated
+  sent
+  viewed
+  accepted
+}
+
+enum PaymentLinkProvider {
+  mock
+}
+
+enum PaymentLinkStatus {
+  created
+  sent
+  paid
+  failed
+  expired
+}
+
+enum ChatWidgetPosition {
+  bottom_right
+  bottom_left
+}
+
+enum ChatConversationStatus {
+  open
+  lead_captured
+  closed
+}
+
+enum AppointmentStatus {
+  scheduled
+  completed
+  cancelled
+  no_show
+}
+
+enum KnowledgeBaseType {
+  product
+  faq
+  pricing
+  objection
+  policy
+  script_note
+}
+
+enum TeamInboxSource {
+  call
+  chat
+  appointment
+  proposal
+}
+
+enum TeamInboxPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum TeamInboxStatus {
+  open
+  assigned
+  resolved
+  closed
+}
+
+model Organization {
+  id                             String                        @id @default(cuid())
+  name                           String
+  industry                       String?
+  phone                          String?
+  email                          String?
+  complianceNote                 String?
+  businessType                   String?
+  preferredLanguage              AgentLanguage                 @default(english)
+  callingUseCase                 String?
+  onboardingCompleted            Boolean                       @default(false)
+  logoUrl                        String?
+  primaryColor                   String                        @default("#d5a642")
+  companyName                    String?
+  slug                           String?                       @unique
+  agencyId                       String?
+  customDomain                   String?
+  domainStatus                   String                        @default("pending")
+  complianceEnabled              Boolean                       @default(true)
+  demoCallCompleted              Boolean                       @default(false)
+  isActive                       Boolean                       @default(true)
+  referralCode                   String?                       @unique
+  referredByCode                 String?
+  referralCount                  Int                           @default(0)
+  trialEndsAt                    DateTime?
+  isTrialBlocked                 Boolean                       @default(false)
+  subscriptionPlanId             String?
+  planType                       String                        @default("trial")
+  subscriptionStatus             String                        @default("trial")
+  subscriptionStartedAt          DateTime?
+  subscriptionExpiresAt          DateTime?
+  licenseStatus                  String                        @default("pending")
+  licenseActivatedAt             DateTime?
+  hb9CoinBalance                 Int                           @default(0)
+  managedApiWalletCents          Int                           @default(0)
+  totalCallsUsed                 Int                           @default(0)
+  monthlyLimit                   Int                           @default(1000)
+  autoSendPaymentLinkForHotLeads Boolean                       @default(false)
+  hotLeadPushAlerts              Boolean                       @default(true)
+  paymentPushAlerts              Boolean                       @default(true)
+  appointmentPushAlerts          Boolean                       @default(true)
+  campaignPushAlerts             Boolean                       @default(false)
+  teamInboxPushAlerts            Boolean                       @default(true)
+  workingHoursStart              String                        @default("09:00")
+  workingHoursEnd                String                        @default("18:00")
+  workingDays                    String[]                      @default(["1", "2", "3", "4", "5"])
+  appointmentDuration            Int                           @default(30)
+  autoBookForHotLeads            Boolean                       @default(false)
+  providerMode                   String                        @default("zenith_managed")
+  createdAt                      DateTime                      @default(now())
+  updatedAt                      DateTime                      @updatedAt
+  users                          User[]
+  leads                          Lead[]
+  campaigns                      Campaign[]
+  aiAgents                       AiAgent[]
+  dndNumbers                     DndNumber[]
+  apiKeys                        ApiKey[]
+  invoices                       BillingInvoice[]
+  paymentHistory                 PaymentHistory[]
+  auditLogs                      AuditLog[]
+  subscriptionPlan               SubscriptionPlan?             @relation(fields: [subscriptionPlanId], references: [id])
+  emailLogs                      EmailLog[]
+  adCreatives                    AdCreative[]
+  funnels                        Funnel[]
+  followUpSequences              FollowUpSequence[]
+  notifications                  Notification[]
+  pushSubscriptions              PushSubscription[]
+  conversationThreads            ConversationThread[]
+  incomePlans                    IncomePlan[]
+  saleAttributions               SaleAttribution[]
+  retargetAudiences              RetargetAudience[]
+  proposals                      Proposal[]
+  paymentLinks                   PaymentLink[]
+  chatWidgets                    ChatWidget[]
+  chatConversations              ChatConversation[]
+  appointments                   Appointment[]
+  knowledgeBaseItems             KnowledgeBaseItem[]
+  teamInboxItems                 TeamInboxItem[]
+  clientOrganizations            Organization[]                @relation("AgencyClients")
+  agency                         Organization?                 @relation("AgencyClients", fields: [agencyId], references: [id])
+  tasks                          FollowUpTask[]
+  hb9CoinTransactions            Hb9CoinTransaction[]
+  managedApiWalletTransactions   ManagedApiWalletTransaction[]
+}
+
+model User {
+  id                          String               @id @default(cuid())
+  name                        String
+  email                       String               @unique
+  passwordHash                String
+  role                        UserRole             @default(client_admin)
+  organizationId              String?
+  isActive                    Boolean              @default(true)
+  createdAt                   DateTime             @default(now())
+  updatedAt                   DateTime             @updatedAt
+  organization                Organization?        @relation(fields: [organizationId], references: [id])
+  auditLogs                   AuditLog[]
+  assignedTasks               FollowUpTask[]
+  assignedInboxItems          TeamInboxItem[]
+  pushSubscriptions           PushSubscription[]
+  assignedConversationThreads ConversationThread[]
+  hb9CoinTransactions         Hb9CoinTransaction[] @relation("Hb9CoinTransactionUser")
+  createdHb9CoinTransactions  Hb9CoinTransaction[] @relation("Hb9CoinTransactionCreator")
+}
+
+model Hb9CoinTransaction {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String?
+  type           String
+  amount         Int
+  note           String
+  createdBy      String
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  user           User?        @relation("Hb9CoinTransactionUser", fields: [userId], references: [id])
+  creator        User         @relation("Hb9CoinTransactionCreator", fields: [createdBy], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model ManagedApiWalletTransaction {
+  id             String       @id @default(cuid())
+  organizationId String
+  type           String
+  amountCents    Int
+  note           String
+  paymentId      String?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+}
+
+model PlatformSetting {
+  id             String   @id @default(cuid())
+  key            String   @unique
+  encryptedValue String?
+  value          String?
+  updatedAt      DateTime @updatedAt
+}
+
+model FollowUpTask {
+  id             String       @id @default(cuid())
+  organizationId String
+  leadId         String?
+  assignedToId   String?
+  title          String
+  description    String?
+  status         TaskStatus   @default(pending)
+  dueAt          DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  lead           Lead?        @relation(fields: [leadId], references: [id])
+  assignedTo     User?        @relation(fields: [assignedToId], references: [id])
+
+  @@index([organizationId, status])
+}
+
+model SubscriptionPlan {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  planType      String         @default("starter")
+  providerMode  String         @default("zenith_managed")
+  priceCents    Int
+  callCredits   Int
+  maxLeads      Int            @default(1000)
+  maxCampaigns  Int            @default(25)
+  maxAiAgents   Int            @default(3)
+  features      String[]
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  organizations Organization[]
+}
+
+model Lead {
+  id                    String                 @id @default(cuid())
+  organizationId        String
+  name                  String
+  phone                 String
+  email                 String?
+  source                String
+  consentGiven          Boolean                @default(false)
+  consentText           String
+  consentAt             DateTime?
+  status                LeadStatus             @default(new)
+  leadScore             Int                    @default(0)
+  leadTemperature       LeadTemperature        @default(cold)
+  notes                 String?
+  funnelId              String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  organization          Organization           @relation(fields: [organizationId], references: [id])
+  campaignLeads         CampaignLead[]
+  callLogs              CallLog[]
+  followUps             FollowUpMessage[]
+  funnel                Funnel?                @relation(fields: [funnelId], references: [id])
+  tasks                 FollowUpTask[]
+  saleAttributions      SaleAttribution[]
+  retargetAudienceLeads RetargetAudienceLead[]
+  proposals             Proposal[]
+  paymentLinks          PaymentLink[]
+  chatConversations     ChatConversation[]
+  appointments          Appointment[]
+  teamInboxItems        TeamInboxItem[]
+  conversationThreads   ConversationThread[]
+
+  @@unique([organizationId, phone])
+  @@index([organizationId, status])
+}
+
+model AiAgent {
+  id                      String            @id @default(cuid())
+  organizationId          String
+  name                    String
+  language                AgentLanguage     @default(english)
+  voiceName               String
+  voiceProvider           VoiceProvider     @default(mock)
+  voiceId                 String?
+  voiceConsentGiven       Boolean           @default(false)
+  voiceConsentText        String?
+  voiceSampleUrl          String?
+  voiceStyle              VoiceStyle        @default(professional)
+  speechSpeed             SpeechSpeed       @default(normal)
+  introScript             String
+  objectionHandlingScript String
+  closingScript           String
+  followUpTemplate        String
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  organization            Organization      @relation(fields: [organizationId], references: [id])
+  campaigns               Campaign[]
+  funnels                 Funnel[]
+  scriptVariants          AiScriptVariant[]
+}
+
+model Campaign {
+  id                  String            @id @default(cuid())
+  name                String
+  organizationId      String
+  aiAgentId           String
+  status              CampaignStatus    @default(draft)
+  dailyCallLimit      Int               @default(100)
+  callWindowStart     String            @default("09:00")
+  callWindowEnd       String            @default("18:00")
+  timezone            String            @default("Asia/Kolkata")
+  complianceConfirmed Boolean           @default(false)
+  totalLeads          Int               @default(0)
+  queuedCount         Int               @default(0)
+  completedCount      Int               @default(0)
+  failedCount         Int               @default(0)
+  interestedCount     Int               @default(0)
+  callbackCount       Int               @default(0)
+  notInterestedCount  Int               @default(0)
+  skippedSummary      Json?
+  startedAt           DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  organization        Organization      @relation(fields: [organizationId], references: [id])
+  aiAgent             AiAgent           @relation(fields: [aiAgentId], references: [id])
+  campaignLeads       CampaignLead[]
+  callLogs            CallLog[]
+  followUps           FollowUpMessage[]
+  funnels             Funnel[]
+  scriptVariants      AiScriptVariant[]
+  saleAttributions    SaleAttribution[]
+  proposals           Proposal[]
+  appointments        Appointment[]
+
+  @@index([organizationId, status])
+}
+
+model CampaignLead {
+  id              String           @id @default(cuid())
+  campaignId      String
+  leadId          String
+  scriptVariantId String?
+  createdAt       DateTime         @default(now())
+  campaign        Campaign         @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  lead            Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  scriptVariant   AiScriptVariant? @relation(fields: [scriptVariantId], references: [id])
+
+  @@unique([campaignId, leadId])
+}
+
+model AiScriptVariant {
+  id                      String            @id @default(cuid())
+  organizationId          String
+  aiAgentId               String
+  campaignId              String?
+  name                    String
+  trafficWeight           Int               @default(50)
+  introScript             String
+  objectionHandlingScript String
+  closingScript           String
+  followUpTemplate        String
+  isActive                Boolean           @default(true)
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  aiAgent                 AiAgent           @relation(fields: [aiAgentId], references: [id], onDelete: Cascade)
+  campaign                Campaign?         @relation(fields: [campaignId], references: [id])
+  campaignLeads           CampaignLead[]
+  callLogs                CallLog[]
+  saleAttributions        SaleAttribution[]
+
+  @@index([organizationId, aiAgentId, isActive])
+}
+
+model CallLog {
+  id                  String            @id @default(cuid())
+  leadId              String
+  campaignId          String
+  scriptVariantId     String?
+  phone               String
+  status              CallStatus        @default(queued)
+  durationSeconds     Int               @default(0)
+  recordingUrl        String?
+  transcriptText      String?
+  aiSummary           String?
+  outcome             String?
+  nextAction          String?
+  scheduledCallbackAt DateTime?
+  qualityScore        Int               @default(50)
+  sentiment           CallSentiment     @default(neutral)
+  objectionDetected   Boolean           @default(false)
+  objectionType       String?
+  coachingTips        Json?
+  voiceMetadata       Json?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  lead                Lead              @relation(fields: [leadId], references: [id])
+  campaign            Campaign          @relation(fields: [campaignId], references: [id])
+  scriptVariant       AiScriptVariant?  @relation(fields: [scriptVariantId], references: [id])
+  transcript          CallTranscript?
+  followUps           FollowUpMessage[]
+  saleAttributions    SaleAttribution[]
+  proposal            Proposal?
+  paymentLinks        PaymentLink[]
+  appointments        Appointment[]
+  teamInboxItems      TeamInboxItem[]
+
+  @@index([campaignId, status])
+}
+
+model CallTranscript {
+  id        String   @id @default(cuid())
+  callLogId String   @unique
+  text      String
+  turns     Json?
+  createdAt DateTime @default(now())
+  callLog   CallLog  @relation(fields: [callLogId], references: [id], onDelete: Cascade)
+}
+
+model ConversationThread {
+  id               String                   @id @default(cuid())
+  organizationId   String
+  leadId           String?
+  channel          ConversationChannel
+  status           ConversationThreadStatus @default(open)
+  assignedToUserId String?
+  lastMessageAt    DateTime                 @default(now())
+  createdAt        DateTime                 @default(now())
+  organization     Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead             Lead?                    @relation(fields: [leadId], references: [id])
+  assignedToUser   User?                    @relation(fields: [assignedToUserId], references: [id])
+  messages         ConversationMessage[]
+
+  @@index([organizationId, channel, status, lastMessageAt])
+  @@index([leadId])
+  @@index([assignedToUserId])
+}
+
+model ConversationMessage {
+  id          String                 @id @default(cuid())
+  threadId    String
+  senderType  ConversationSenderType
+  messageText String
+  metadata    Json?
+  createdAt   DateTime               @default(now())
+  thread      ConversationThread     @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+model Proposal {
+  id             String         @id @default(cuid())
+  organizationId String
+  leadId         String
+  campaignId     String
+  callLogId      String?        @unique
+  clientName     String
+  phone          String
+  email          String?
+  productName    String
+  planName       String
+  price          Float
+  proposalText   String
+  pdfUrl         String
+  status         ProposalStatus @default(generated)
+  createdAt      DateTime       @default(now())
+  organization   Organization   @relation(fields: [organizationId], references: [id])
+  lead           Lead           @relation(fields: [leadId], references: [id])
+  campaign       Campaign       @relation(fields: [campaignId], references: [id])
+  callLog        CallLog?       @relation(fields: [callLogId], references: [id])
+  paymentLinks   PaymentLink[]
+
+  @@index([organizationId, createdAt])
+  @@index([leadId])
+}
+
+model PaymentLink {
+  id                    String              @id @default(cuid())
+  organizationId        String
+  leadId                String
+  proposalId            String?
+  callLogId             String?
+  amount                Float
+  currency              String              @default("USD")
+  description           String
+  provider              PaymentLinkProvider @default(mock)
+  providerPaymentLinkId String?
+  paymentUrl            String
+  status                PaymentLinkStatus   @default(created)
+  paidAt                DateTime?
+  createdAt             DateTime            @default(now())
+  organization          Organization        @relation(fields: [organizationId], references: [id])
+  lead                  Lead                @relation(fields: [leadId], references: [id])
+  proposal              Proposal?           @relation(fields: [proposalId], references: [id])
+  callLog               CallLog?            @relation(fields: [callLogId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([proposalId])
+  @@index([leadId])
+}
+
+model ChatWidget {
+  id              String             @id @default(cuid())
+  organizationId  String
+  name            String
+  welcomeMessage  String
+  brandColor      String             @default("#d5a642")
+  position        ChatWidgetPosition @default(bottom_right)
+  captureName     Boolean            @default(true)
+  capturePhone    Boolean            @default(true)
+  captureEmail    Boolean            @default(false)
+  autoTriggerCall Boolean            @default(false)
+  isActive        Boolean            @default(true)
+  createdAt       DateTime           @default(now())
+  organization    Organization       @relation(fields: [organizationId], references: [id])
+  conversations   ChatConversation[]
+
+  @@index([organizationId, isActive])
+}
+
+model ChatConversation {
+  id             String                 @id @default(cuid())
+  organizationId String
+  chatWidgetId   String
+  leadId         String?
+  visitorName    String?
+  visitorPhone   String?
+  visitorEmail   String?
+  messages       Json
+  status         ChatConversationStatus @default(open)
+  createdAt      DateTime               @default(now())
+  organization   Organization           @relation(fields: [organizationId], references: [id])
+  chatWidget     ChatWidget             @relation(fields: [chatWidgetId], references: [id], onDelete: Cascade)
+  lead           Lead?                  @relation(fields: [leadId], references: [id])
+  teamInboxItems TeamInboxItem[]
+
+  @@index([organizationId, createdAt])
+  @@index([chatWidgetId, status])
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  organizationId  String
+  leadId          String
+  campaignId      String?
+  callLogId       String?
+  title           String
+  scheduledAt     DateTime
+  durationMinutes Int               @default(30)
+  status          AppointmentStatus @default(scheduled)
+  meetingLink     String?
+  notes           String?
+  createdAt       DateTime          @default(now())
+  organization    Organization      @relation(fields: [organizationId], references: [id])
+  lead            Lead              @relation(fields: [leadId], references: [id])
+  campaign        Campaign?         @relation(fields: [campaignId], references: [id])
+  callLog         CallLog?          @relation(fields: [callLogId], references: [id])
+
+  @@index([organizationId, scheduledAt])
+  @@index([leadId])
+}
+
+model KnowledgeBaseItem {
+  id             String            @id @default(cuid())
+  organizationId String
+  title          String
+  content        String
+  type           KnowledgeBaseType
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  organization   Organization      @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, type, isActive])
+  @@index([organizationId, createdAt])
+}
+
+model TeamInboxItem {
+  id                 String            @id @default(cuid())
+  organizationId     String
+  leadId             String?
+  callLogId          String?
+  chatConversationId String?
+  source             TeamInboxSource
+  priority           TeamInboxPriority @default(medium)
+  status             TeamInboxStatus   @default(open)
+  assignedToUserId   String?
+  title              String
+  summary            String
+  nextAction         String
+  notes              String?
+  createdAt          DateTime          @default(now())
+  resolvedAt         DateTime?
+  organization       Organization      @relation(fields: [organizationId], references: [id])
+  lead               Lead?             @relation(fields: [leadId], references: [id])
+  callLog            CallLog?          @relation(fields: [callLogId], references: [id])
+  chatConversation   ChatConversation? @relation(fields: [chatConversationId], references: [id])
+  assignedToUser     User?             @relation(fields: [assignedToUserId], references: [id])
+
+  @@index([organizationId, status, priority])
+  @@index([assignedToUserId])
+}
+
+model FollowUpMessage {
+  id             String         @id @default(cuid())
+  organizationId String
+  leadId         String
+  campaignId     String?
+  callLogId      String?
+  channel        String
+  template       String
+  message        String
+  status         FollowUpStatus @default(pending)
+  scheduledAt    DateTime?
+  sequenceStep   String?
+  sentAt         DateTime?
+  createdAt      DateTime       @default(now())
+  lead           Lead           @relation(fields: [leadId], references: [id])
+  campaign       Campaign?      @relation(fields: [campaignId], references: [id])
+  callLog        CallLog?       @relation(fields: [callLogId], references: [id])
+}
+
+model DndNumber {
+  id             String       @id @default(cuid())
+  organizationId String
+  phone          String
+  reason         String?
+  source         String       @default("manual")
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, phone])
+}
+
+model AuditLog {
+  id             String        @id @default(cuid())
+  organizationId String?
+  userId         String?
+  action         String
+  entityType     String
+  entityId       String?
+  metadata       Json?
+  ipAddress      String?
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  user           User?         @relation(fields: [userId], references: [id])
+
+  @@index([organizationId, createdAt])
+}
+
+model ApiKey {
+  id             String       @id @default(cuid())
+  organizationId String
+  name           String
+  keyHash        String
+  encryptedValue String?
+  lastUsedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, name])
+}
+
+model BillingInvoice {
+  id             String       @id @default(cuid())
+  organizationId String
+  planType       String       @default("starter")
+  providerMode   String       @default("zenith_managed")
+  amountCents    Int
+  status         String       @default("draft")
+  invoiceNumber  String       @unique
+  dueAt          DateTime?
+  paidAt         DateTime?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+}
+
+model PaymentHistory {
+  id                   String       @id @default(cuid())
+  organizationId       String
+  planType             String
+  providerMode         String
+  paymentType          String       @default("license")
+  amountUsdCents       Int
+  payAmount            String?
+  priceCurrency        String       @default("usd")
+  payCurrency          String       @default("usdtbsc")
+  network              String       @default("BEP20")
+  gateway              String       @default("nowpayments")
+  status               String       @default("waiting")
+  orderId              String       @unique
+  nowPaymentsPaymentId String?      @unique
+  depositAddress       String?
+  qrCodeUrl            String?
+  description          String?
+  rawPayload           Json?
+  invoiceId            String?
+  confirmedAt          DateTime?
+  finishedAt           DateTime?
+  expiresAt            DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  organization         Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([status])
+}
+
+model EmailLog {
+  id             String        @id @default(cuid())
+  organizationId String?
+  to             String
+  subject        String
+  body           String
+  status         String        @default("mock_sent")
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+}
+
+model AdCreative {
+  id                  String            @id @default(cuid())
+  organizationId      String
+  businessType        String
+  product             String
+  targetAudience      String
+  headline            String
+  description         String
+  cta                 String
+  targetingSuggestion String
+  budgetSuggestion    String
+  videoScript         String
+  imagePrompt         String
+  reelIdea            String
+  optimization        Json?
+  createdAt           DateTime          @default(now())
+  organization        Organization      @relation(fields: [organizationId], references: [id])
+  funnels             Funnel[]
+  saleAttributions    SaleAttribution[]
+
+  @@index([organizationId, createdAt])
+}
+
+model Funnel {
+  id                     String             @id @default(cuid())
+  organizationId         String
+  name                   String
+  adCreativeId           String?
+  landingPage            String             @default("/demo")
+  aiAgentId              String?
+  campaignId             String?
+  followUpTemplate       String
+  visits                 Int                @default(0)
+  costPerLeadCents       Int                @default(0)
+  costPerConversionCents Int                @default(0)
+  requiresAdApproval     Boolean            @default(true)
+  isActive               Boolean            @default(true)
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+  organization           Organization       @relation(fields: [organizationId], references: [id])
+  adCreative             AdCreative?        @relation(fields: [adCreativeId], references: [id])
+  aiAgent                AiAgent?           @relation(fields: [aiAgentId], references: [id])
+  campaign               Campaign?          @relation(fields: [campaignId], references: [id])
+  leads                  Lead[]
+  sequences              FollowUpSequence[]
+  saleAttributions       SaleAttribution[]
+
+  @@index([organizationId, isActive])
+}
+
+model SaleAttribution {
+  id              String           @id @default(cuid())
+  organizationId  String
+  leadId          String
+  campaignId      String?
+  funnelId        String?
+  adCreativeId    String?
+  callLogId       String?
+  scriptVariantId String?
+  amountCents     Int
+  costCents       Int              @default(0)
+  source          String           @default("manual")
+  createdAt       DateTime         @default(now())
+  organization    Organization     @relation(fields: [organizationId], references: [id])
+  lead            Lead             @relation(fields: [leadId], references: [id])
+  campaign        Campaign?        @relation(fields: [campaignId], references: [id])
+  funnel          Funnel?          @relation(fields: [funnelId], references: [id])
+  adCreative      AdCreative?      @relation(fields: [adCreativeId], references: [id])
+  callLog         CallLog?         @relation(fields: [callLogId], references: [id])
+  scriptVariant   AiScriptVariant? @relation(fields: [scriptVariantId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([campaignId])
+}
+
+model RetargetAudience {
+  id             String                 @id @default(cuid())
+  organizationId String
+  name           String
+  source         String                 @default("cold_leads")
+  exportedAt     DateTime?
+  createdAt      DateTime               @default(now())
+  organization   Organization           @relation(fields: [organizationId], references: [id])
+  leads          RetargetAudienceLead[]
+
+  @@index([organizationId, createdAt])
+}
+
+model RetargetAudienceLead {
+  id         String           @id @default(cuid())
+  audienceId String
+  leadId     String
+  exported   Boolean          @default(false)
+  exportedAt DateTime?
+  createdAt  DateTime         @default(now())
+  audience   RetargetAudience @relation(fields: [audienceId], references: [id], onDelete: Cascade)
+  lead       Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@unique([audienceId, leadId])
+}
+
+model FollowUpSequence {
+  id             String       @id @default(cuid())
+  organizationId String
+  funnelId       String
+  name           String
+  steps          Json
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  funnel         Funnel       @relation(fields: [funnelId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id             String       @id @default(cuid())
+  organizationId String
+  type           String
+  channels       String[]     @default(["in_app"])
+  title          String
+  message        String
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, isRead, createdAt])
+}
+
+model PushSubscription {
+  id             String       @id @default(cuid())
+  organizationId String
+  userId         String?
+  endpoint       String       @unique
+  p256dh         String?
+  auth           String?
+  userAgent      String?
+  enabled        Boolean      @default(true)
+  mock           Boolean      @default(false)
+  lastSentAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId, enabled])
+  @@index([userId])
+}
+
+model IncomePlan {
+  id                String       @id @default(cuid())
+  organizationId    String
+  incomeTarget      Float
+  productPrice      Float
+  profitPerSale     Float
+  leadToCallRate    Float
+  callToSaleRate    Float
+  costPerLead       Float
+  workingDays       Int
+  preferredPlatform String
+  requiredSales     Float
+  requiredCalls     Float
+  requiredLeads     Float
+  monthlyAdBudget   Float
+  dailyAdBudget     Float
+  dailyCalls        Float
+  recommendedPlan   String
+  aiRecommendation  Json
+  createdAt         DateTime     @default(now())
+  organization      Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, createdAt])
+}

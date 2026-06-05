@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(21, 101, 255, 0.10), transparent 34rem),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 42%, #eef2f7 100%);
+  color: #0b1f4d;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+::selection {
+  background: rgba(21, 101, 255, 0.18);
+  color: #0b1f4d;
+}
+
+@layer components {
+  .zenith-card {
+    @apply rounded-2xl border border-light-silver/90 bg-white/90 shadow-glass backdrop-blur;
+  }
+
+  .zenith-card-metal {
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(229, 231, 235, 0.68)),
+      radial-gradient(circle at top right, rgba(21, 101, 255, 0.13), transparent 16rem);
+    @apply rounded-2xl border border-silver/50 shadow-glass;
+  }
+
+  .zenith-button {
+    @apply inline-flex items-center justify-center rounded-2xl bg-gradient-to-r from-royal to-ink px-5 py-3 text-sm font-semibold text-white shadow-blue transition duration-200 hover:-translate-y-0.5 hover:shadow-premium focus:outline-none focus:ring-2 focus:ring-royal/30 disabled:translate-y-0 disabled:opacity-60;
+  }
+
+  .zenith-input {
+    @apply mt-1 w-full rounded-2xl border border-light-silver bg-white/90 px-4 py-3 text-ink outline-none transition focus:border-royal focus:ring-4 focus:ring-royal/10;
+  }
+
+  button[class*="bg-ink"],
+  button[class*="bg-gold"],
+  a[class*="bg-ink"],
+  a[class*="bg-gold"] {
+    background-image: linear-gradient(135deg, #1565ff 0%, #0b1f4d 100%);
+    color: #ffffff;
+    box-shadow: 0 16px 38px rgba(21, 101, 255, 0.22);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+
+  button[class*="bg-ink"]:hover,
+  button[class*="bg-gold"]:hover,
+  a[class*="bg-ink"]:hover,
+  a[class*="bg-gold"]:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 22px 56px rgba(21, 101, 255, 0.30);
+  }
+
+  [class*="rounded-2xl"][class*="bg-white"][class*="shadow-sm"],
+  [class*="rounded-2xl"][class*="bg-white"][class*="shadow-premium"] {
+    border-color: rgba(192, 192, 192, 0.55);
+    box-shadow: 0 20px 60px rgba(11, 31, 77, 0.10);
+  }
+}
